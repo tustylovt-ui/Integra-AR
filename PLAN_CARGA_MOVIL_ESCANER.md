@@ -42,3 +42,9 @@ Una pantalla liviana para el celular, servida por la misma PC, que permita:
 - La lectura del código desde una foto es el punto que puede cambiar el diseño: probarla en un celular real antes de construir lo demás.
 - El enlace sin contraseña es cómodo pero débil: si alguien de la red lo ve, puede cargar mercadería hasta que se cierre. Por eso vence solo, se cierra a mano y tiene permisos mínimos.
 - Un nuevo puerto o ruta expuesta en la LAN amplía la superficie: mantener la validación de red privada y la autenticación en cada ruta.
+
+## 7. A tener en cuenta en el celular: campos de moneda y teclado virtual (hallazgo del 02/12/2026)
+- La máscara de moneda de Facturador Local (`aplicarMascaraMoneda`, `public/app.js`) construía el valor **solo con las teclas** (`keydown`). Los teclados virtuales de los celulares (Android) mandan `key: "Unidentified"` y sin código de tecla, y el autocompletado mete el texto sin teclas: en esos casos el monto se veía bien pero el valor interno quedaba en 0.
+- **Corregido el 02/12/2026** (Facturador Local, PR #5): si el texto entra sin pasar por las teclas conocidas, se interpreta lo escrito en formato argentino (coma = decimal, punto = miles) y se reconstruye el valor. Los precios se muestran siempre con 2 decimales al salir del campo.
+- **Probar en un celular real** (Android e iPhone) antes de dar por buena la carga móvil: precio con coma y con punto, y con teclado numérico y de texto. En esta prueba solo se simuló desde una computadora.
+- Mismas reglas para lo que se cargue desde el celular: productos por **unidad o pack** solo con cantidades enteras; por kg, g, litro o metro admiten decimales; el stock inicial y el mínimo suben de a 1 con unidad o pack.
