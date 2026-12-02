@@ -25,7 +25,7 @@ Una pantalla liviana para el celular, servida por la misma PC, que permita:
 
 ## 4. Desarrollo propuesto
 1. **Servidor:** ruta `/movil/<código>` (página estática) y las rutas mínimas del puesto temporal, todas limitadas con `esRedPrivada` y validando el código en cada pedido; sin puerto nuevo ni HTTPS.
-2. **Acceso (puesto temporal):** solo un Administrador o el Desarrollador, con sesión iniciada en la PC, puede abrirlo. El enlace lleva un **código aleatorio largo**, vence a las pocas horas, se puede **cerrar a mano** y solo permite lo mínimo (consultar por código, ajustar stock y dar de alta; **nunca** borrar ni ver precios de costo, caja ni clientes). Un solo puesto temporal abierto a la vez, con límite de pedidos por minuto. El QR y el botón «Cerrar puesto» van en Configuración. Como el enlace funciona sin contraseña, **quien lo tenga puede cargar mercadería mientras esté abierto**: se muestra el aviso y el cierre es visible.
+2. **Acceso (puesto temporal):** solo un Administrador o el Desarrollador, con sesión iniciada en la PC, puede abrirlo. El enlace lleva un **código aleatorio largo**, vence a las **4 horas**, se puede **cerrar a mano** y solo permite lo mínimo (consultar por código, ajustar stock y dar de alta; **nunca** borrar ni ver precios de costo, caja ni clientes). Un solo puesto temporal abierto a la vez, con límite de pedidos por minuto. El QR y el botón «Cerrar puesto» van en Configuración. Como el enlace funciona sin contraseña, **quien lo tenga puede cargar mercadería mientras esté abierto**: se muestra el aviso y el cierre es visible.
 3. **Pantalla:** botón «Sacar foto del código» (cámara nativa, lectura en el navegador; ver §3) con ingreso manual como alternativa, ficha mínima del producto, botones «Sumar al stock» y «Cargar nuevo». Todo con las rutas ya existentes.
 4. **Protecciones:** límite de intentos de login, registro en el historial de movimientos de stock de quién y desde qué dispositivo (usar `ajustar-stock`, que ya deja movimiento), y nada de borrar productos desde el celular.
 5. **Pruebas:** tests del servidor (permisos, red privada, alta y ajuste por código); prueba manual en un celular real con Android y con iPhone (en iPhone `BarcodeDetector` no está disponible en todas las versiones: tener lista la alternativa).
@@ -36,7 +36,7 @@ Una pantalla liviana para el celular, servida por la misma PC, que permita:
 - ¿Qué rol debe poder usarla: solo Administrador, o también Vendedor?
 - ¿Los clientes tienen Android, iPhone o ambos?
 - ~~¿Se acepta instalar un certificado en el celular?~~ Respondido: no (02/12/2026).
-- ¿Cuánto debe durar el puesto temporal si nadie lo cierra (por ejemplo 4 horas)?
+- ~~¿Cuánto debe durar el puesto temporal si nadie lo cierra?~~ Respondido: **4 horas** (02/12/2026).
 
 ## 6. Riesgos
 - La lectura del código desde una foto es el punto que puede cambiar el diseño: probarla en un celular real antes de construir lo demás.
