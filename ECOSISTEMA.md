@@ -394,7 +394,7 @@ Quedan fuera a propósito: vistas `v_*` y cachés reconstruibles. **Scripts de r
 | AgendAR / FinanciAR | `AgendAR\PENDIENTES.md` + `DESARROLLO.md`; `FinanciAR\PENDIENTES.md` (resumen verificado arriba) + `BACKUPS.md` + `migraciones\README.md` |
 | LR | `Logistica-y-Reparto\README.md` |
 | Paquetes y planes | `Logica Arca\PLAN_PAQUETE_ARCA_COMPARTIDO.md`, `PLAN_FORK_ARCA_SDK.md`, `PLAN_PAQUETES_VINCULOS_Y_SCRAPING.md` y el README/CHANGELOG de cada paquete |
-| Facturador Local | `Facturador Local\DESARROLLO_TECNICO.md`, `README.md`, `COBROS_MERCADOPAGO.md` · 04/12 (noche): costos de envío por distancia + ubicación del local en la tienda online, «kg» en la etiqueta (PR #14, 220 pruebas; migración en la base puente `20261204231044`) |
+| Facturador Local | `Facturador Local\DESARROLLO_TECNICO.md`, `README.md`, `COBROS_MERCADOPAGO.md` |
 | Sueldos y Jornales Local, planilla Excel y normativa | `Sueldos y Jornales Local\DESARROLLO.md` + `docs\`; `Liquidacion Sueldo\trabajo\DESARROLLO.md`; `Logica Normativa\normativa-core\README.md` + `PENDIENTES.md` |
 | Control de actualización de los MD | §10 de este archivo |
 
