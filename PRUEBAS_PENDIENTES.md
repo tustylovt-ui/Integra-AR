@@ -32,6 +32,7 @@ Con CAE real ya probados (no repetir): LR (25/10), AgendAR camino nativo con FC,
 | B3 | FinanciAR | **Alta de un dueño nuevo** con un registro real, después del cambio de privilegios de columna en `users` (02/11/2026) |
 | B4 | Facturador Local | **Ventas del Libro IVA con facturas A/B reales** y que el contador revise el TXT |
 | B5 | Tienda-AR | Cobro con `mercadopago` 3.x en producción; **costo de envío** en la preferencia de MP con un pedido real con envío; mirar la preview de Next 16 (rama `chore/next-16`) |
+| B6 | Facturador Local + Profesional (espejo) | **Falta de la prueba del 07/12/2026:** corte de Internet con cola de reintentos contra Profesional real; período cerrado por el contador (rechazo del envío); baja iniciada desde el panel de Profesional; baja con otros vínculos vivos del mismo cliente; Libro IVA y contabilización mirados desde la tarjeta «Facturador Local» |
 
 ## C. En un dispositivo o entorno real
 
@@ -136,6 +137,7 @@ Para que nadie las vuelva a cargar como pendientes:
 - **Emisión real desde «Atender» en una tarjeta de app compañera** (Profesional): hecha con el puente el 13/11/2026.
 - **Emisión real con un RI desde Profesional (Factura B, NC B, ND B):** hecha el 05/10/2026 con el certificado de Yungblut y el 13/11 con otro RI.
 - **Libro IVA Ventas por el puente y contabilización con un RI:** hechos y probados el 31/10/2026 con MARCELA.
+- **Vínculo de Facturador Local con Profesional (espejo, PR #69 de Profesional): probado el 07/12/2026 sin CAE** contra producción (cuenta del contador y cliente `fagottijorger@gmail.com`): invitación, canje del código, 8 comprobantes fiscales (4 FC y 4 NC C) y 1 compra (Factura A 0001-4567) llegaron bien, reenvíos sin duplicar y baja desde el programa (vínculo, app e instalación revocados). Hallazgos corregidos: el email de la app hija quedaba pegado a la invitación si el vínculo fallaba (Profesional #91) y el programa perdía el motivo del error (Facturador Local #19). Lo que falta está en B6. Ojo: el proyecto de Supabase de Profesional estaba **pausado** ese día (plan gratis) hasta que el dueño lo levantó.
 - **Baja y alta de vínculos** (cliente y panel) en FinanciAR, AgendAR, LR y FacturAR común: probadas el 08 y 09/10/2026.
 - **Restauración de backups en una base descartable:** hecha el 09/10/2026. El `RECUPERACION_DESASTRES.md` de cada app todavía dice que nunca se ensayó; está desactualizado.
 
