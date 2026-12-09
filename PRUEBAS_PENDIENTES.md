@@ -19,7 +19,7 @@
 | A2 | FinanciAR | Conversión X → fiscal y notas: FC y **Factura A/B a un RI**; **NC real** de la reversa del cobro (probada en producción solo con rollback); receptor Monotributista con CUIT (`resolverReceptor`, PR #90); protección de NC | Necesita un emisor RI |
 | A3 | FacturAR Profesional | **Factura A** (la C y B ya probadas el 13/11); **emisor RI** desde Profesional (la cuenta de Marcela no tiene certificado en esa base); validaciones de CUIT con dígito incorrecto y ND sin comprobante asociado; protección de NC | La C, la B y las NC ya probadas el 13/11 |
 | A4 | FacturAR Profesional | **Carga real en ARCA** del TXT de Libro IVA Digital Ventas (DNI real, 99 sin identificar; PR #45) | Que el contador la presente o revise |
-| A5 | Facturador Local | **Factura A y B** con CAE real (necesita emisor RI); motor `nucleo` (A y B solo con ARCA simulado); **reposición con una NC real**; certificado propio de Marcela (PV 4, falta la clave que corresponda); cobro real; ARCA real en un cliente instalado | Con CAE real ya probadas: Facturas C, NC C y ND C |
+| A5 | Facturador Local | **Factura A y B** con CAE real (necesita emisor RI); motor `nucleo` (A y B solo con ARCA simulado); certificado propio de Marcela (PV 4, falta la clave que corresponda); cobro real; ARCA real en un cliente instalado | Con CAE real ya probadas: Facturas C, NC C y ND C. **Reposición de stock con una NC real: hecha el 09/12/2026** (Ticket Fiscal C 7-60 y NC C 7-19 de una zapatilla con variante; el stock volvió a su variante y la factura quedó «Anulada») |
 
 Con CAE real ya probados (no repetir): LR (25/10), AgendAR camino nativo con FC, NC y ND (27/10), FacturAR común (12/11 y protección de NC el 14/11), Profesional (12 y 13/11), puente del contador de común (13/11).
 
@@ -38,8 +38,19 @@ Con CAE real ya probados (no repetir): LR (25/10), AgendAR camino nativo con FC,
 
 | # | App | Qué falta probar |
 |---|---|---|
-| C1 | Facturador Local | **Instalación en otra PC** (instalador `.exe` del 15/11/2026); lista nueva de condición de IVA en pantalla; **dos notas simultáneas** contra el servidor real; red entre dos PC físicas (puerto UDP 41234); caja en réplica sin reenvío; checklist de instalación; descuento de stock y plantilla `editorial` contra una **tienda real** (la base puente no tiene tiendas) |
+| C1 | Facturador Local | **Instalación en otra PC** (instalador `.exe` del 15/11/2026); lista nueva de condición de IVA en pantalla; **dos notas simultáneas** contra el servidor real; red entre dos PC físicas (puerto UDP 41234); caja en réplica sin reenvío; checklist de instalación |
 | C2 | LR | **APK en el celular real** (compilado el 30/10/2026) junto con la búsqueda de calles de Rufino; probar en la calle; fotos reales de etiquetas para medir el lector |
+
+### Lista única de lo que falta probar en Facturador Local (al 09/12/2026)
+
+- **Mañana (10/12):** que la copia automática diaria aparezca en el pendrive (I:), que debe seguir conectado.
+- **Copias:** OneDrive y Google Drive reales; restaurar un `.fbk` en otra PC.
+- **Vínculo con Profesional:** lo de B6.
+- **Importadores:** Excel real de proveedor y clave de IA cargada (la importación con Talle/Color todavía no está desarrollada).
+- **Celulares reales:** máscara de moneda y tienda.
+- **Pantalla sin probar:** botón «Cerrar programa» del login; repaso de Historial, Caja, Usuarios, Tienda Online, modales y Configuración; F3/F4 con teclado físico; el clic real en NC (Historial) y en «Facturar» (Tienda Online), que usan `confirm`/`prompt` nativos y solo se probaron por sus endpoints.
+- **Otra PC o red:** instalación limpia, red entre dos PC, caja en réplica, dos notas simultáneas, licencia MAC en PC real con sello y reautorización.
+- **Con CAE, solo con OK del dueño una por una:** A5 y B4 (Factura A/B reales, certificado de Marcela PV 4, cobro real, Libro IVA Ventas) e I1.
 
 ## D. Cobros y correos (agregadas el 15/11/2026)
 
@@ -123,9 +134,9 @@ No tiene pruebas pendientes anotadas en su propio MD; las que faltan (cobro con 
 ## I. 🛰️ Aviso «ARCA no disponible» antes de emitir (en producción: FacturAR, Profesional y AgendAR desde el 18/11/2026; LR y FinanciAR desde el 19/11; Facturador Local en `master` local desde el 19/11, instalador sin rearmar)
 
 - [ ] **I1 · Emitir una factura real chica** en FacturAR común, en Profesional, en AgendAR, en LR, en FinanciAR y en Facturador Local (venta de prueba chica) con ARCA en línea: tiene que salir igual que siempre (CAE y número correlativo), sin demora notable. Emite un CAE real: solo con OK explícito del dueño.
-- [ ] **I2 · Simular una caída** (por ejemplo, en un entorno de prueba, cambiando la dirección de WSFEv1 por una que no responda): tiene que mostrarse el aviso y **no** consumirse ningún número. No se puede probar contra ARCA real.
+- [x] **I2 · Simular una caída** *(hecha para Facturador Local el 09/12/2026, ver I4; falta en las demás apps)* (por ejemplo, en un entorno de prueba, cambiando la dirección de WSFEv1 por una que no responda): tiene que mostrarse el aviso y **no** consumirse ningún número. No se puede probar contra ARCA real.
 - [ ] **I3 · AgendAR:** revisar que las pantallas de facturación y de clínica muestren el texto del aviso (la ruta responde 503 con `arcaNoDisponible: true`, sin `resultado: 'R'`).
-- [ ] **I4 · Facturador Local:** conectado (motor `nucleo`). Probar con ARCA caída simulada: venta rápida fiscal tiene que salir como Ticket X con el aviso «ARCA informa problemas…», y «Pasar a fiscal» tiene que mostrar el aviso sin emitir. Falta rearmar el instalador para que llegue a los comercios.
+- [x] **I4 · Facturador Local: probado el 09/12/2026** con ARCA caída simulada, en una copia aislada de la instalación (puerto 3100, sin tienda, sin Mercado Pago, sin copias, con un simulador que bloquea toda conexión a ARCA, así que no se pudo consumir ningún CAE). Dos variantes: ARCA responde HTTP 503 y sin conexión a Internet. En ambas: la venta rápida fiscal salió como **Ticket X** (sin CAE) con el aviso «ARCA informa problemas en este momento…», y «Pasar a fiscal» devolvió **503 `ARCA_NO_DISPONIBLE`** («No se emitió nada ni se consumió ningún número»). El instalador ya está rearmado. No se probó con el clic real en pantalla (se llamó a los endpoints). La copia de prueba se borró.
 - [ ] **I5 · CAE «perdido» (`facturador-core` 0.9.0, 19/11/2026):** no se puede simular contra ARCA real (está cubierto por 5 tests del núcleo). Lo que sí conviene: en cada app, una emisión real chica con ARCA en línea (se junta con I1) para confirmar que el camino normal no cambió. Si algún día un corte real deja un comprobante autorizado sin respuesta, tiene que guardarse solo y mostrar la advertencia «No lo emitas de nuevo». Facturador Local sigue en 0.8.0 hasta subirlo.
 
 ## F. Anotadas como pendientes en algún MD pero ya resueltas (no repetir)
@@ -138,6 +149,7 @@ Para que nadie las vuelva a cargar como pendientes:
 - **Emisión real con un RI desde Profesional (Factura B, NC B, ND B):** hecha el 05/10/2026 con el certificado de Yungblut y el 13/11 con otro RI.
 - **Libro IVA Ventas por el puente y contabilización con un RI:** hechos y probados el 31/10/2026 con MARCELA.
 - **Vínculo de Facturador Local con Profesional (espejo, PR #69 de Profesional): probado el 07/12/2026 sin CAE** contra producción (cuenta del contador y cliente `fagottijorger@gmail.com`): invitación, canje del código, 8 comprobantes fiscales (4 FC y 4 NC C) y 1 compra (Factura A 0001-4567) llegaron bien, reenvíos sin duplicar y baja desde el programa (vínculo, app e instalación revocados). Hallazgos corregidos: el email de la app hija quedaba pegado a la invitación si el vínculo fallaba (Profesional #91) y el programa perdía el motivo del error (Facturador Local #19). Lo que falta está en B6. Ojo: el proyecto de Supabase de Profesional estaba **pausado** ese día (plan gratis) hasta que el dueño lo levantó.
+- **Facturador Local, pruebas del 09/12/2026 (no repetir):** copia de seguridad al pendrive (I:) generada y restaurada en carpeta aparte (20 tablas y 200 filas idénticas, integridad ok, clave equivocada rechazada); compra a proveedor con variante; NC de ropa con CAE real (Ticket Fiscal C 7-60 y NC C 7-19); pedido de la tienda con envío nacional y variante (Ticket X #36); etiqueta de envío 150×100 mm impresa en papel por el dueño; acciones en bloque de Productos; **ARCA caída** (I4). Además, ya hechas desde el 03/12: compra real por la tienda con Mercado Pago, descuento de stock y plantilla `editorial` contra una tienda real, y compra real por peso (0,5 kg, 05 y 07/12).
 - **Baja y alta de vínculos** (cliente y panel) en FinanciAR, AgendAR, LR y FacturAR común: probadas el 08 y 09/10/2026.
 - **Restauración de backups en una base descartable:** hecha el 09/10/2026. El `RECUPERACION_DESASTRES.md` de cada app todavía dice que nunca se ensayó; está desactualizado.
 
