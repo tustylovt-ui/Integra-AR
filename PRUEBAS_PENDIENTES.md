@@ -45,6 +45,7 @@ Con CAE real ya probados (no repetir): LR (25/10), AgendAR camino nativo con FC,
 
 - **Mañana (10/12):** que la copia automática diaria aparezca en el pendrive (I:), que debe seguir conectado.
 - **Copias:** Google Drive probado el 09/12/2026 (copia, subida a la nube y restauración idéntica); falta OneDrive real y restaurar un `.fbk` en otra PC. **Copia diaria automática:** el 10/12 no corrió porque el servicio estaba caído; con el PR #31 (copia vencida al arrancar) falta verificar, después de reinstalar, que aparezca sola en el pendrive (I:) y en Drive.
+- **Categoría de monotributo desde ARCA (10/12):** verificada la consulta real (categoría C) y los tests; falta, tras reinstalar, guardar los datos de ARCA y ver que Contador muestre «Categoría tomada de ARCA», y probar el botón «Actualizar categoría desde ARCA» y que una categoría elegida a mano no se pise.
 - **Vínculo con Profesional:** lo de B6.
 - **Importadores:** Excel real de proveedor y clave de IA cargada (la importación con Talle/Color todavía no está desarrollada).
 - **Celulares reales:** máscara de moneda y tienda.
