@@ -44,7 +44,7 @@ Con CAE real ya probados (no repetir): LR (25/10), AgendAR camino nativo con FC,
 ### Lista única de lo que falta probar en Facturador Local (al 09/12/2026)
 
 - **Mañana (10/12):** que la copia automática diaria aparezca en el pendrive (I:), que debe seguir conectado.
-- **Copias:** OneDrive y Google Drive reales; restaurar un `.fbk` en otra PC.
+- **Copias:** Google Drive probado el 09/12/2026 (copia, subida a la nube y restauración idéntica); falta OneDrive real y restaurar un `.fbk` en otra PC. **Copia diaria automática:** el 10/12 no corrió porque el servicio estaba caído; con el PR #31 (copia vencida al arrancar) falta verificar, después de reinstalar, que aparezca sola en el pendrive (I:) y en Drive.
 - **Vínculo con Profesional:** lo de B6.
 - **Importadores:** Excel real de proveedor y clave de IA cargada (la importación con Talle/Color todavía no está desarrollada).
 - **Celulares reales:** máscara de moneda y tienda.
