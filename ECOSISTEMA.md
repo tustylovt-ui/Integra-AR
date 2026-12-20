@@ -1,4 +1,4 @@
-# Ecosistema IntegraAR — MD general del ecosistema (estado al 19/12/2026)
+# Ecosistema IntegraAR — MD general del ecosistema (estado al 20/12/2026)
 
 > **Este es el MD general del ecosistema (documento de entrada).** En **toda** sesión nueva —se trabaje sobre una app o sobre varias— se lee este archivo primero y después el MD de la app que se va a tratar (norma en §0).
 > Se mantiene en el repo `Integra-AR` (el sitio institucional) porque es el único que no pertenece a ninguna app. Cuando cambie algo que cruza apps (vínculos, paquetes, backups, CI, secretos), se actualiza **acá y en el repo afectado**.
@@ -386,6 +386,7 @@ Quedan fuera a propósito: vistas `v_*` y cachés reconstruibles. **Scripts de r
 
 | Tema | Archivo |
 |---|---|
+| 🧩 **Módulos core** (qué hace cada paquete compartido, API, cómo consultarlo y conectarlo, versiones por app): leer antes de armar una app nueva | `Integra-AR\MODULOS_CORE.md` |
 | 🧪 Pruebas pendientes de todas las apps (CAE real, pantalla, dispositivos, cobros y correos) | `Integra-AR\PRUEBAS_PENDIENTES.md` |
 | Protocolo de vínculo (contrato, endpoints, rollout) | `Integra-AR\PROTOCOLO_VINCULO_CONTADOR.md` |
 | Lecciones operativas históricas (junio 2026; leer con este documento al lado) | `Integra-AR\GUIA_CLAUDE_ECOSISTEMA.md` |
