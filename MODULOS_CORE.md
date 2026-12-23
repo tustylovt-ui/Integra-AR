@@ -21,9 +21,9 @@ Todos los paquetes son **privados** (`@tustylovt-ui/*` en GitHub Packages), **ES
 
 | Paquete | Repo | Versión en el repo | Qué es, en una línea | Corre en |
 |---|---|---|---|---|
-| `arca-core` | `arca-core` | **0.11.1** (30/11/2026) | Reglas y utilidades de ARCA: tipos de comprobante, IVA, condición IVA, documentos CUIT/DNI, motor de clasificación, QR, asociados NC/ND, Monotributo, cifrado, CSR, conexión WSAA con caché | servidor; subpaths puros también navegador |
-| `facturador-core` | `facturador-core` | **0.10.0** (10/12/2026) | Facturador completo sobre `arca-core`: modelo único de documento, tipo automático, emisión con CAE o X, relaciones, padrón por CUIT/DNI, hooks React | servidor; `/react` navegador |
-| `arca-facturacion` | `arca-facturacion` | **0.1.2** | Fork propio del SDK de ARCA. **Las apps no lo usan:** se conecta a ARCA por `arca-core`. Queda solo como dependencia interna de `arca-core` (ver §6) | servidor |
+| `arca-core` | `arca-core` | **0.12.1** (21/12/2026) | Reglas y utilidades de ARCA: tipos de comprobante, IVA, condición IVA, documentos CUIT/DNI, motor de clasificación, QR, asociados NC/ND, Monotributo, cifrado, CSR, conexión directa a ARCA (WSAA con caché, WSFE, Padrón) sin SDK | servidor; subpaths puros también navegador |
+| `facturador-core` | `facturador-core` | **0.11.0** (21/12/2026) | Facturador completo sobre `arca-core`: modelo único de documento, tipo automático, emisión con CAE o X, relaciones, padrón por CUIT/DNI, hooks React | servidor; `/react` navegador |
+| `arca-facturacion` | `arca-facturacion` | **0.1.2** | Fork propio del SDK de ARCA. **Ya nadie lo usa** (desde `arca-core` 0.12.0, del 20/12/2026, `arca-core` habla directo con ARCA y no depende de él). Repo a archivar, con OK del dueño | servidor |
 | `bcra-core` | `bcra-core` | **0.3.0** (06/10/2026) | Datos públicos del BCRA: Central de Deudores, directorio de entidades, bancos y CBU, CUIT | servidor; `/cuit`, `/situacion`, `/bancos` navegador |
 | `tienda-core` | `tienda-core` | **0.1.2** (09/11/2026) | Importador de productos (Tiendanube, Shopify, WooCommerce, Excel) con variantes, plan, deshacer y conversor de imágenes | navegador y servidor |
 | `integraar-vinculos` | `integraar-vinculos` | **0.1.0** (22/10/2026) | Protocolo de vinculación contador ↔ cliente (firma de pedidos, códigos, registro de apps, perfil fiscal, emisión externa). **Ninguna app lo adoptó todavía** | servidor; algunos subpaths navegador |
@@ -33,7 +33,7 @@ Todos los paquetes son **privados** (`@tustylovt-ui/*` en GitHub Packages), **ES
 **Capas (de abajo hacia arriba):**
 
 ```
-arca-core (reglas + conexión directa a ARCA: WSAA/WSFE)   [por dentro usa el SDK arca-facturacion; las apps no lo tocan]
+arca-core (reglas + conexión directa a ARCA: WSAA/WSFE/Padrón)   [sin SDK desde la 0.12.0]
                      │
                      ▼
             facturador-core (emisión, relaciones, padrón por CUIT/DNI)
@@ -96,7 +96,7 @@ Independientes entre sí:  bcra-core · tienda-core · integraar-vinculos · nor
 
 ### 3.2 Servidor vs. navegador
 
-- **La raíz de `arca-core` arrastra el SDK de ARCA (TLS, SOAP) y rompe el bundle de Vite/Next del cliente.** En el navegador importar **solo** los subpaths puros: `arca-core/asociados`, `arca-core/documentos`, `arca-core/monotributo`; de `facturador-core`, solo `facturador-core/react`; de `bcra-core`, `/cuit`, `/situacion`, `/bancos`.
+- **La raíz de `arca-core` tiene código de servidor (TLS, SOAP): en el navegador conviene no importarla.** Desde la 0.12.1 (21/12/2026) ya no importa `node:tls` de forma estática y el build de Next/Vite no se rompe, pero igual en el navegador importar **solo** los subpaths puros: `arca-core/asociados`, `arca-core/documentos`, `arca-core/monotributo`; de `facturador-core`, solo `facturador-core/react`; de `bcra-core`, `/cuit`, `/situacion`, `/bancos`.
 - `bcra-core` (índice) y `/detalle` incluyen ~2 MB de JSON: solo servidor.
 - `tienda-core/imagenes-node` necesita `sharp` instalado aparte en la app (no viene con el paquete); `tienda-core/archivo` necesita `xlsx` como peer (la app ya lo tiene).
 
@@ -131,8 +131,8 @@ Ese contrato se implementa con **puertos** (interfaces inyectables) en `facturad
 
 ## 4. `arca-core` — reglas y utilidades de ARCA
 
-**Repo** `tustylovt-ui/arca-core` · **v0.11.1** · rama `main`. Reglas puras, sin I/O, salvo `cliente.ts` (red) y `csr.ts`/`cifrado.ts` (criptografía de Node).
-**Subpaths:** `.` (todo + re-exports del SDK), `./asociados`, `./documentos`, `./monotributo` (los tres últimos **sin dependencias**, seguros para el navegador).
+**Repo** `tustylovt-ui/arca-core` · **v0.12.1** · rama `main`. Reglas puras, sin I/O, salvo `cliente.ts` (red) y `csr.ts`/`cifrado.ts` (criptografía de Node).
+**Subpaths:** `.` (todo), `./asociados`, `./documentos`, `./monotributo` (los tres últimos **sin dependencias**, seguros para el navegador).
 
 ### 4.1 Módulos y funciones
 
@@ -150,12 +150,12 @@ Ese contrato se implementa con **puertos** (interfaces inyectables) en `facturad
 | `perfilEmisor.ts` | Perfil del emisor desde el padrón | `perfilEmisorDesdePadron`, `inicioActividadesDesdePadron` (el más antiguo; no inventa), `formatearInicioActividades`, `normalizarPeriodo`, `debeRevalidarPerfilEmisor` (nunca consultado, enero/julio, o >200 días) |
 | `cifrado.ts` | AES-256-GCM | `decodificarSecreto(b64)` (exige 32 bytes), `cifrarAES256GCM(secreto, texto)` → `{cifrado, iv}` (base64; el auth tag va pegado al final del `cifrado`), `descifrarAES256GCM`. **Recibe el secreto por parámetro; nunca lee `process.env`** |
 | `csr.ts` | Certificados | `generarCsr(alias, organizacion)` (RSA 2048 + SHA-256, país AR), `certificadoCoincideConClave`, `vencimientoCertificado`, `descifrarClavePrivadaLegacy` (**solo lectura** del esquema viejo cifrado con la Clave Fiscal) |
-| `cliente.ts` | Conexión a ARCA | `crearClienteArca(config)`, `crearWsfeClient(production)`, `obtenerAuthConCache({cert, key, production, servicio, cache})`, `TokenCache` (`leer()`/`guardar()`), `ticketVigente`, `extraerResultadoFactura(raw)`, re-export de `ArcaAuthError/ArcaWSFEError/ArcaSoapError` |
+| `cliente.ts` | Conexión a ARCA | `WsaaClient`, `WsfeClient`, `PadronClient`, `crearWsfeClient(production)` (instala una vez por proceso el workaround TLS y el diagnóstico de SOAP Fault; **`crearClienteArca` y los tipos `ArcaConfig`, `LineItem`, `FacturarOpts`, `FacturaResult` se quitaron en la 0.12.0**), `obtenerAuthConCache({cert, key, production, servicio, cache})`, `TokenCache` (`leer()`/`guardar()`), `ticketVigente`, `extraerResultadoFactura(raw)`, re-export de `ArcaAuthError/ArcaWSFEError/ArcaSoapError` |
 | `errores.ts` | Errores en español | `traducirErrorArca(err)` (punto de entrada), `traducirErrorAuth/WSFE/Soap` |
 | `fecha.ts` | Hora de Argentina | `hoyAR()`, `fechaSoloAR('2026-09-25')` → `'25/9/2026'` (sin pasar por `Date`), `fechaHoraAR`, `sumarMesesAR` |
 | `reference/` | Catálogo de reglas | `arca_rules_catalog_v1.1.json` y `CAMBIOS_catalogo_ARCA_v1.1.md`: fuente normativa de `clasificacion.ts` |
 
-También re-exporta del SDK: `CbteTipo`, `Concepto`, `DocTipo`, `IvaTipo`, `IVA_RATES`, `Moneda`, `TributoTipo` y los tipos `ArcaConfig`, `LineItem`, `FacturarOpts`, `FacturaResult`.
+También exporta los enums propios: `CbteTipo`, `Concepto`, `DocTipo`, `IvaTipo`, `IVA_RATES`, `Moneda`, `TributoTipo`, `CondicionIva`. Los tipos `ArcaConfig`, `LineItem`, `FacturarOpts` y `FacturaResult` se quitaron en la 0.12.0 junto con `crearClienteArca`.
 
 ### 4.2 Qué hace `cliente.ts` por detrás (importante)
 
@@ -235,7 +235,7 @@ Emisor = { cuit, condicionIva: 1|4|6|13|16, puntoVenta, razonSocial?, mipyme? }
 | `armado.ts` | `armarDetalleWsfe(...)` → `FECAEDetRequest` (DocTipo, CondicionIVAReceptorId, `Iva`, `CbtesAsoc`, fechas de servicio por defecto = fecha del comprobante), `armarCbtesAsoc`, `aFechaArca` |
 | `emitir.ts` | **`emitir({emisor, documento, arca?, repositorio})`** → `EMITIDO \| INVALIDO \| RECHAZADO \| ARCA_NO_DISPONIBLE` |
 | `puertos.ts` | `PuertoArca` y `RepositorioComprobantes` (§5.3) |
-| `adaptadores/wsfe.ts` | `crearPuertoWsfe(cliente, auth)`: puerto sobre el `WsfeClient` del SDK (tipado estructural) |
+| `adaptadores/wsfe.ts` | `crearPuertoWsfe(cliente, auth)`: puerto sobre el `WsfeClient` de `arca-core` (tipado estructural) |
 | `estado.ts` | `verificarEstadoArca(consultar, {timeoutMs=8000})` sobre FEDummy; **nunca lanza** |
 | `relaciones.ts` | `saldoFactura(factura, aplicaciones)` (total + ND − NC − recibos; solo cuenta lo de la misma clase) → `{total, notasCredito, notasDebito, cobrado, saldo, estado: PENDIENTE\|PARCIAL\|CANCELADA\|A_FAVOR}`; `validarAsociacion` (misma clase, mismo receptor —CUIT y DNI de la misma persona se comparan por el DNI—, NC ≤ saldo) |
 | `padron.ts` | `buscarCliente`, `crearPuertoPadron`, `condicionDesdePadron`, `categoriaMonotributoDesdePadron`, `esNoAutorizado` (§5.5) |
@@ -332,7 +332,7 @@ if (r.estado === 'EMITIDO') { /* r.comprobante.cae, r.id, r.advertencias */ }
 
 **Decisión del dueño (20/12/2026):** las apps **no usan** el SDK; se conecta directo a ARCA por `arca-core` (`cliente.ts`: WSAA con caché de token, `WsfeClient`, workaround TLS, diagnóstico de SOAP Fault). No se agrega código nuevo contra `arca-facturacion`.
 
-**Estado verificado en el código (main de `arca-core`, 30/11/2026):** `src/cliente.ts` todavía hace `import { WsaaClient, WsfeClient, Arca, ArcaAuthError } from '@tustylovt-ui/arca-facturacion'` y el `package.json` lo declara como dependencia (`^0.1.0`). Es decir, el SDK sigue siendo una **dependencia interna** de `arca-core`, invisible para las apps. Si se quiere eliminarlo del todo, hay que reescribir `cliente.ts` (reemplazar esas clases por SOAP propio) y publicar una `arca-core` nueva; **no está hecho**.
+**Estado (22/12/2026): hecho.** `arca-core` **0.12.0** (20/12) reescribió la conexión sin el SDK y **0.12.1** (21/12) arregló el import de `node:tls`. Todas las apps migraron: FacturAR común y Profesional, AgendAR, Logística y Reparto y Facturador Local están en producción; FinanciAR (#138), Tienda-AR (#36) y FinanciAR Local (#6) tienen el PR abierto y falta regenerar el lock con `npm install`. Hallazgo: `facturador-core` pedía `arca-core` ^0.8.0 y arrastraba el SDK a todas las apps; desde la 0.11.0 pide ^0.12.1. Una instalación vieja puede conservar `node_modules/@tustylovt-ui/facturador-core/node_modules/@tustylovt-ui/arca-core` (0.8.0, sin `PadronClient`): el instalador de Facturador Local ya lo limpia en `postinstalar.bat`. Falta archivar los repos `arca-facturacion` y `arca-common` (con OK del dueño).
 
 - Es el fork propio del SDK `@ramiidv/arca-sdk` (la cuenta `ramiidv` no es propia), v0.1.2. Cubre WSAA, WSFEv1, WSFEX, CAEA y padrón; **0.1.2** arregló el parser de `ws_sr_constancia_inscripcion` (sin él, el padrón respondía sin razón social).
 - **Sobrantes en las apps:** Facturador Local, FinanciAR Local, AgendAR y Logística y Reparto aún lo declaran en su `package.json` (y algunos `.js` de Facturador Local/FinanciAR Local, como `fiscal.js`, `estado-arca.js` y `fiscal-nucleo.js`, lo nombran). Revisar y sacar en un PR aparte cuando se confirme que ningún camino lo usa (`fiscal.js` de Facturador Local es el camino anterior, activo si `config.arca.motor !== 'nucleo'`).
@@ -544,7 +544,7 @@ Lecturas útiles:
 
 | Módulo | Pendiente |
 |---|---|
-| `arca-core` | Quitar la dependencia interna del SDK `arca-facturacion` (reescribir `cliente.ts`) y sacarla de los `package.json` de las apps; ninguna app usa `clasificarComprobante` directo; clase T (WSCT) y correlatividad fuera de alcance |
+| `arca-core` | ~~Quitar la dependencia del SDK `arca-facturacion`~~ ✅ hecho (0.12.0, 20/12/2026); ninguna app usa `clasificarComprobante` directo; clase T (WSCT) y correlatividad fuera de alcance |
 | `facturador-core` | Exportación (WSFEX, Factura E); sumar el caso `ARCA_NO_DISPONIBLE` en las apps que no lo manejen; subir apps a 0.10.0 cuando haga falta; probar el padrón por DNI contra ARCA real (`PRUEBAS_PENDIENTES.md` E22) |
 | `bcra-core` | Refresco mensual de datos; CUIT de las 10 entidades `soloCheques`; Galicia S.A./S.A.U.; migrar Facturador Local y FinanciAR Local a este paquete (hoy tienen `bcra.js` propio); sumar AgendAR, LR y FacturAR |
 | `tienda-core` | Probar imágenes y exportaciones reales de Tiendanube/Shopify/Woo (E21); asistente visual compartido (hoy cada app lo arma); AgendAR/FinanciAR si venden productos |
